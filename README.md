@@ -1,3 +1,7 @@
+<!-- kg-portfolio-cover-v2 -->
+<p align="center"><a href="https://kgasil.github.io/portfolio/cases.html#demands"><img src="assets/portfolio-cover-v2.svg" width="900" alt="Controle de demandas — Demand tracking"></a></p>
+<p align="center"><a href="https://kgasil.github.io/portfolio/cases.html#demands">Estudo de caso / Case study</a> · <a href="https://github.com/Kgasil">Perfil / Profile</a></p>
+
 # Sistema de Controle de Demandas — Full Stack (SQL, Python & Web)
 
 <!-- kg-personal-portfolio-v1 -->
