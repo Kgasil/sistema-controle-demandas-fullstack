@@ -52,6 +52,8 @@
       border-bottom: 1px solid #e5e7eb;
     }
     th { background: #f1f5f9; }
+    .table-scroll { overflow-x: auto; }
+    @media (max-width: 650px) { form { grid-template-columns: 1fr; } input,select { min-width: 0; } }
   </style>
 </head>
 <body>
@@ -70,7 +72,7 @@
     <button type="submit">Adicionar</button>
   </form>
 
-  <table>
+  <div class="table-scroll"><table>
     <thead>
       <tr>
         <th>ID</th>
@@ -81,43 +83,51 @@
       </tr>
     </thead>
     <tbody id="lista-demandas"></tbody>
-  </table>
+  </table></div>
 
   <script>
     const API_URL = "/api/demandas";
 
+    function renderDemandas(tbody, dados, onChange) {
+      tbody.replaceChildren();
+      for (const item of dados) {
+        const tr = document.createElement("tr");
+        for (const value of [item.id, item.titulo, item.area, "R$ " + Number(item.custo_estimado).toFixed(2)]) {
+          const td = document.createElement("td");
+          td.textContent = String(value);
+          tr.appendChild(td);
+        }
+        const td = document.createElement("td");
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Status da demanda " + item.id);
+        for (const status of ["Pendente", "Em Andamento", "Concluído"]) {
+          const option = document.createElement("option");
+          option.value = status;
+          option.textContent = status;
+          select.appendChild(option);
+        }
+        select.value = item.status;
+        select.addEventListener("change", () => onChange(item.id, select.value));
+        td.appendChild(select);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+    }
+
     async function carregarDemandas() {
       const res = await fetch(API_URL);
-      const dados = await res.json();
-      const tbody = document.getElementById("lista-demandas");
-      tbody.innerHTML = "";
-
-      dados.forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${item.id}</td>
-          <td>${item.titulo}</td>
-          <td>${item.area}</td>
-          <td>R$ ${Number(item.custo_estimado).toFixed(2)}</td>
-          <td>
-            <select onchange="alterarStatus(${item.id}, this.value)">
-              <option value="Pendente" ${item.status === "Pendente" ? "selected" : ""}>Pendente</option>
-              <option value="Em Andamento" ${item.status === "Em Andamento" ? "selected" : ""}>Em Andamento</option>
-              <option value="Concluído" ${item.status === "Concluído" ? "selected" : ""}>Concluído</option>
-            </select>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+      if (!res.ok) throw new Error("Falha ao carregar demandas.");
+      renderDemandas(document.getElementById("lista-demandas"), await res.json(), alterarStatus);
     }
 
     async function alterarStatus(id, status) {
-      await fetch(`${API_URL}/${id}/status`, {
+      const res = await fetch(`${API_URL}/${id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
-      carregarDemandas();
+      if (!res.ok) alert("Não foi possível atualizar o status.");
+      await carregarDemandas();
     }
 
     document.getElementById("form-demanda").addEventListener("submit", async (e) => {
