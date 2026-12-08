@@ -72,3 +72,5 @@ python -m unittest -v test_app
 Os testes utilizam um banco temporário para verificar cadastro, atualização de status e entradas inválidas, sem alterar o banco principal. / Tests use a temporary database to check creation, status updates and invalid inputs without modifying the main database.
 
 **Renderização segura / Safe rendering:** os campos recebidos da API são inseridos por `textContent`, sem HTML interpolado; seleção de status usa eventos DOM. Verificação em DOM simulado: texto hostil permaneceu literal, atualização de status chamou o handler e lista vazia limpou a tabela. Não equivale a auditoria completa em navegador. O protótipo segue local, sem autenticação de produção. / API fields are rendered as text; status uses DOM events. Simulated DOM checks passed; real-browser security and production authentication remain outside scope.
+
+Reproduzir o teste de renderização em DOM simulado: `node --test test_render.cjs` (Node.js). / Reproduce the simulated DOM rendering check with Node.js.
